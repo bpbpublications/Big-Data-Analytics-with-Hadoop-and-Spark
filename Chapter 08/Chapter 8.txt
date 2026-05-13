@@ -1,0 +1,201 @@
+The sales_trans.txt dataset consists of the following fields:
+Transaction ID (Tran_ID): Unique identifier for each transaction.
+Customer ID (Cust_ID): Unique identifier for each customer.
+Product ID (Prod_ID): Unique identifier for each product.
+Product Name (Prod_Name): Name of the product.
+Quantity (Qty): The quantity of the product purchased in each transaction.
+Price: The price of each unit of the product.
+Timestamp: The timestamp of the transaction.
+The customer.txt dataset consists of the following fields:
+
+Customer ID (Cust_ID): Unique identifier for each customer.
+Customer Name (Cust_Name): Name of customer.
+Age: Age of customer.
+The sample of data stored in the sales_trans.txt file is as follows:
+Tran_ID, Cust_ID, Prod_ID, Prod_Name, Qty, Price, Timestamp
+1, 101, 1, "Laptop", 2, 800, "2024-03-01 10:00:00"
+2, 102, 3, "Smartphone", 1, 600, "2024-03-01 10:05:00"
+3, 103, 2, "Tablet", 1, 400, "2024-03-01 10:10:00"
+4, 104, 1, "Laptop", 1, 800, "2024-03-01 10:15:00"
+5, 105, 3, "Smartphone", 3, 600, "2024-03-01 10:20:00"
+6, 106, 4, "Headphones", 2, 100, "2024-03-01 10:25:00"
+The sample of data stored in the customers.txt file is as follows:
+Cust_ID, Cust_Name, Age
+101, "Mona", 30
+102, "Rahul", 25
+103, "Teana", 35
+104, "Aayush", 28
+105, "Nishu", 40
+
+grunt>sales_data = LOAD 'sales_trans.txt' USING PigStorage(',') AS ( Transaction_ID: int, Customer_ID: int,  Product_ID: int, Product_Name: chararray,    Quantity: int,    Price: float,    Timestamp: chararray );
+grunt>customers = LOAD 'customers.txt' USING PigStorage(',') AS ( Cust_ID: int,  Cust_Name: chararray,    Age: int );
+
+grunt>avg_age = FOREACH (GROUP customer ALL) GENERATE AVG (customer.Age);
+grunt> Dump avg_age;
+
+
+grunt> customer = LOAD '/chap5Pig/customers.txt' USING PigStorage(',') as (Cust_ID:int,Cust_Name:chararray,Age:int);
+grunt>group_cust = Group customer All; 
+grunt> Dump group_cust;
+grunt>cust_string = Foreach group_cust Generate BagToString(customer);
+Dump cust_string;
+grunt>concat_names = FOREACH customer GENERATE CONCAT(Cust_Name, ‘is’ ,(charrarray)Age, ‘years old’) AS info;
+grunt> Dump concat_names;
+Example:
+grunt>customer_count=  FOREACH (GROUP customer ALL) GENERATE COUNT(customer);
+grunt> Dump customer_count;
+
+grunt>cnt_star=  FOREACH (GROUP sales_data ALL) GENERATE COUNT_STAR(sales_data.Price);
+grunt> Dump cnt_star;
+		
+
+Example:
+grunt> product = LOAD '/chap5Pig/prod.txt' USING PigStorage(',') as (Prod_ID:chararray,Qty:int);
+grunt> product1 = LOAD '/chap5Pig/prod1.txt' USING PigStorage(',') as (Prod_ID:chararray,Qty:int);
+grunt>cogroup_data = COGROUP product by Prod_ID, product1 by Prod_ID;
+grunt> Dump cogroup_data;
+grunt>diff_data = FOREACH cogroup_data GENERATE DIFF(product,product1);
+grunt> Dump diff_data;
+
+
+Example:
+grunt>Cogroup_data = COGROUP sals_data By Cust_ID, customer BY Cust_ID;
+grunt>isempty_data = filter cogroup_data by Isempty(customer);
+grunt> Dump isempty_data;
+grunt> max_Age = FOREACH (GROUP customer ALL) GENERATE MAX(customer.Age);
+grunt> Dump max_Age;
+grunt> min_Age = FOREACH (GROUP customer ALL) GENERATE MIN(customer.Age);
+grunt> Dump min_Age;
+grunt>size_sales = FOREACH  sales_data Generate SIZE(Prod_Name);
+grunt>Dump size_sales;
+
+grunt> product = LOAD '/chap5Pig/prod.txt' USING PigStorage(',') as (Prod_ID:chararray,Qty:int);
+grunt> product1 = LOAD '/chap5Pig/prod1.txt' USING PigStorage(',') as (Prod_ID:chararray,Qty:int);
+grunt>cogroup_data = COGROUP product BY Prod_ID, product1 BY Prod_ID;
+grunt>sub_data = FOREACH cogroup_data GENERATE SUBTRACT(product,product1); 
+grunt> Dump sub_data;
+
+
+grunt>Sum_qty = FOREACH (GROUP sales_data ALL) GENERATE SUM(sales_data.Qty);
+grunt> Dump Sum_qty;
+
+Assume a product dataset with product name and quantity as follows, to understand the working of the TOKENIZE() function:
+Example:apple phone, 23
+samsung mobile, 34
+sony TV, 87
+Lg refrigerator, 76
+lg microwave, 65
+
+grunt> product3 = LOAD '/chap5Pig/prod3.txt' USING PigStorage(',') as (Prod_Name:chararray,Qty:int);
+grunt>prod_token = FOREACH product3 GENERATE TOKENIZE(Prod_Name);
+grunt>Dump prod_token;
+Example:
+grunt>sales_data = LOAD '/chap5Pig/sales_trans.txt' USING PigStorage(',') as (Trans_ID:int, Cust_ID:int, Prod_ID:int, Prod_Name:chararray, Qty:int, Price:float, Timestamp:chararray);
+grunt>tobag = FOREACH sales_data GENERATE TOBAG (Trans_ID, Cust_ID, Prod_ID, Prod_Name);
+grunt> Dump tobag;
+grunt>tomap = FOREACH sales_data GENERATE TOMAP (Cust_ID, Prod_ID);
+grunt>Dump tomap;
+
+Example:
+DEFINE asc TOP('ASC'); -- ascending order
+DEFINE desc TOP('DESC'); -- descending order
+grunt> sales = Group sales_data By ALL;
+grunt> top_sales = Foreach sales { top = TOP(2, 0, sales_data); Generate top; }
+grunt>Dump top_sales;
+
+
+Example:
+grunt> totuple = FOREACH sales_data GENERATE TOTUPLE (Trans_ID, Cust_ID, Prod_ID, Prod_Name);
+grunt> Dump totuple;
+
+grunt> A = LOAD 'data.txt' AS (line:chararray);
+grunt> B = FOREACH A GENERATE SUBSTRING(line, 0, 4);
+If line = 'PigLatin'
+SUBSTRING('PigLatin', 0, 4) ? 'PigL'
+grunt> A = LOAD 'data.txt' AS (line:chararray);
+grunt> B = FOREACH A GENERATE ENDSWITH(line, 'Pig'), ENDSWITH(line, 'Latin');
+If line = 'PigLatin':
+•	ENDSWITH('PigLatin', 'Pig') ? false
+•	ENDSWITH('PigLatin', 'Latin') ? true
+grunt> A = LOAD 'data.txt' AS (line:chararray);
+grunt> B = FOREACH A GENERATE STARTSWITH(line, 'Pig'), STARTSWITH(line, 'Latin');
+If line = 'PigLatin':
+•	STARTSWITH('PigLatin', 'Pig') ? true
+•	STARTSWITH('PigLatin', 'Latin') ? false
+grunt> A = LOAD 'data.txt' AS (col1:chararray, col2:chararray);
+grunt> B = FOREACH A GENERATE EqualsIgnoreCase(col1, col2);
+If col1 = 'PIGLATIN' and col2 = 'piglatin'
+•	EqualsIgnoreCase('PIGLATIN', 'piglatin') ? true
+grunt> A = LOAD 'data.txt' AS (line:chararray);
+grunt> B = FOREACH A GENERATE INDEXOF(line, 'a', 2);
+Suppose line = 'banana',
+INDEXOF('banana', 'a', 2) ? 3 (First 'a' after index 2 is at index 3)
+grunt> A = LOAD 'data.txt' AS (line:chararray);
+grunt> B = FOREACH A GENERATE LAST_INDEX_OF(line, 'a');
+Suppose line = 'banana',
+LAST_INDEX_OF('banana', 'a') ? 5 (The last 'a' is at index 5)
+grunt> A = LOAD 'data.txt' AS (line:chararray);
+grunt> B = FOREACH A GENERATE LCFIRST(line);
+Suppose line = 'Apple',
+LCFIRST('Apple') ? 'apple'
+grunt> A = LOAD 'data.txt' AS (line:chararray);
+grunt> B = FOREACH A GENERATE UCFIRST(line);
+Suppose line = 'banana',
+UCFIRST('banana') ? 'Banana'
+grunt> A = LOAD 'data.txt' AS (line:chararray);
+grunt> B = FOREACH A GENERATE LOWER(line), UPPER(line);
+If line = 'PigLatin'
+Output ? 'piglatin' and 'PIGLATIN'
+grunt> A = LOAD 'data.txt' AS (line:chararray);
+grunt> B = FOREACH A GENERATE LTRIM(line), RTRIM(line), TRIM(line);
+If line = ' Hello World '
+Output:
+•	LTRIM ? 'Hello World '
+•	RTRIM ? ' Hello World'
+•	TRIM ? 'Hello World'
+grunt> A = LOAD 'data.txt' AS (line:chararray);
+grunt> B = FOREACH A GENERATE REGEX_EXTRACT(line, '(\\d+)', 1);If line = 'Order1234Confirmed'
+Regex (\d+) captures numbers ? Output: '1234'grunt> A = LOAD 'data.txt' AS (line:chararray);
+grunt> B = FOREACH A GENERATE REGEX_EXTRACT_ALL(line, '\\d+');
+If line = 'Item12Price34'
+Output ? {(12),(34)}
+
+Let us consider the data stored in the prod.txt file with Prod_ID and Qty:
+
+
+The code is as follows:
+package com;
+
+import java.io.IOException;
+
+import org.apache.pig.EvalFunc;
+import org.apache.pig.data.Tuple;
+
+public class PigUDF extends EvalFunc<String> {
+
+public String exec(Tuple input) throws IOException {
+
+if (input == null || input.size() == 0)
+return null;
+
+String prodID = (String) input.get(0);
+String Qty = (String) input.get(1);
+
+return prodID.toLowerCase() + " " + Qty;
+}
+}
+Open the Pig shell and use the following commands:
+REGISTER /home/cloudera/pigudf.jar;
+DEFINE lower com.PigUDF();
+LOAD command:
+product = LOAD '/chap5Pig/prod.txt' USING PigStorage(',') as (Prod_ID:chararray,Qty:int);
+lowerTable = FOREACH product GENERATE lower(Prod_ID, Qty);
+DUMP lowerTable;
+
+
+
+
+
+Page 25
+
+

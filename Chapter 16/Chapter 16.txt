@@ -1,0 +1,124 @@
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import concat_ws
+from pyspark.ml import Pipeline
+from pyspark.ml.feature import RegexTokenizer, StopWordsRemover, HashingTF, IDF, StringIndexer, VectorAssembler
+from pyspark.ml.classification import RandomForestClassifier
+from pyspark.ml.evaluation import MulticlassClassificationEvaluator
+spark = SparkSession.builder.appName("AGNewsClassification").getOrCreate()
+df = spark.read.csv("train.csv", header=False)
+df = df.withColumnRenamed("_c0", "class").withColumnRenamed("_c1", "title").withColumnRenamed("_c2", "description")
+df.show()
+
+df = df.withColumn("text", concat_ws(" ", "title", "description"))
+
+label_indexer = StringIndexer(inputCol=" Class Index
+", outputCol="label")
+tokenizer = RegexTokenizer(inputCol="text", outputCol="tokens", pattern="\\W")
+remover = StopWordsRemover(inputCol="tokens", outputCol="filtered")
+hashing_tf = HashingTF(inputCol="filtered", outputCol="rawFeatures", numFeatures=20000)
+idf = IDF(inputCol="rawFeatures", outputCol="features_tfidf")
+assembler = VectorAssembler(inputCols=["features_tfidf"], outputCol="features")
+
+classifier = RandomForestClassifier(labelCol="label", featuresCol="features", numTrees=50)
+
+pipeline = Pipeline(stages=[label_indexer, tokenizer, remover, hashing_tf, idf, assembler, classifier])
+
+train_data, test_data = df.randomSplit([0.8, 0.2], seed=42)
+
+model = pipeline.fit(train_data)
+
+predictions = model.transform(test_data)
+evaluator = MulticlassClassificationEvaluator(labelCol="label", predictionCol="prediction", metricName="accuracy")
+accuracy = evaluator.evaluate(predictions)
+print(f"Test Set Accuracy: {accuracy:.2f}")
+
+
+Figure 16.4: Execution and output for Steps 6 to 8
+
+predictions.select("class", "label", "prediction").show(10)
+spark.stop()
+
+
+This case study leverages the popular online retail transaction dataset, which contains historical sales records from a UK-based retailer. The dataset includes:
+Invoice details
+Product descriptions
+Quantities purchased
+Prices
+Customer IDs
+Geographic information
+Using this transactional data, we apply unsupervised clustering techniques to segment customers into distinct behavioral groups. By analyzing features such as:
+Total purchase quantity
+Total monetary spend
+Number of purchase events (invoices)
+We can identify key customer groups, such as:
+High-value, frequent shoppers
+Occasional or low-spend customers
+Inactive or churn-risk segments
+The following is the step-by-step process: 
+
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import col, sum as spark_sum, countDistinct
+from pyspark.ml.feature import VectorAssembler
+from pyspark.ml.clustering import KMeans
+import matplotlib.pyplot as plt
+import pandas as pd
+
+# Step 1: Initialize Spark Session
+spark = SparkSession.builder.appName("RetailClustering").getOrCreate()
+
+# Step 2: Load Dataset (Update path to your file)
+df = spark.read.csv("online_retail_II.csv", header=True, inferSchema=True)
+df.show(5)
+df.printSchema()
+
+
+# Step 3: Filter valid customer records
+df_clean = df.filter(df["Customer ID"].isNotNull())
+
+# Step 4: Aggregate features for clustering
+agg_df = df_clean.groupBy("Customer ID").agg(
+    spark_sum(col("Quantity")).alias("TotalQuantity"),
+    spark_sum(col("Quantity") * col("Price")).alias("TotalSpend"),
+    countDistinct("Invoice").alias("InvoiceCount")
+)
+
+agg_df.show(5)
+
+
+Step 5: Assemble features
+assembler = VectorAssembler(inputCols=["TotalQuantity", "TotalSpend", "InvoiceCount"], outputCol="features")
+data = assembler.transform(agg_df)
+data.select("features").show(5, truncate=False)
+
+Step 6: Apply KMeans Clustering
+kmeans = KMeans(featuresCol="features", k=4, seed=42)
+model = kmeans.fit(data)
+predictions = model.transform(data)
+
+Step 7: Show Cluster Assignments
+predictions.select("Customer ID", "TotalQuantity", "TotalSpend", "InvoiceCount", "prediction").show(10)
+
+Step 8: Analyze Cluster Distribution
+predictions.groupBy("prediction").count().show()
+
+Step 9: Visualize Clusters
+# Convert to Pandas for plotting
+df_plot = predictions.select("TotalSpend", "TotalQuantity", "InvoiceCount", "prediction").toPandas()
+plt.figure(figsize=(8,6))
+scatter = plt.scatter(df_plot["TotalSpend"], df_plot["TotalQuantity"], c=df_plot["prediction"], cmap="viridis", alpha=0.6)
+plt.colorbar(scatter, label="Cluster")
+plt.xlabel("Total Spend")
+plt.ylabel("Total Quantity")
+plt.title("Customer Clusters: Total Spend vs Total Quantity")
+plt.show()
+
+# Optional: Stop Spark Session
+spark.stop()
+
+
+
+
+
+Page 56
+
+

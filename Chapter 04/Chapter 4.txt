@@ -1,0 +1,33 @@
+
+Example: hadoop fs –help
+Example :hadoop fs –usage ls
+Example:hadoop fs –ls
+Example: hadoop fs –mkdir  /user/cloudera/mydir
+Example:hadoop fs –copyFromLocal Bsample1.txt /user/cloudera/myfirstdir
+Example: hadoop fs –put Newsample.txt /user/cloudera/mydir1
+Example: hadoop fs –moveFromLocal Newsample3.txt /user/cloudera/dir3
+Example: hadoop fs –cat /user/cloudera/mydir1/Newsample.txt
+Example: 
+hadoop fs –du                                               //for home directory
+hadoop fs –du /user/cloudera/firstdir      //for  particular directory
+hadoop fs –df
+hadoop fs –df -h
+
+Example:
+hadoop fs –copyToLocal /wou1/part-r-00000  /home/cloudera/
+hadoop fs –get /wou1/part-r-00000 /home/cloudera/
+
+Example: hadoop fs –touchz /user/cloudera/bdhs1.txt
+Example: hadoop fs –setrep –w 2 /user/cloudera/bdhs.txt.
+Example: hadoop fs –chgrp –R  newgroup/newin/file1.txt
+Example: sudo –u hdfshadoop fs –chgrp –R  newgroup  /newin/file1.txt
+Example :hdfs hadoop fs –chown newowner /newin/file1.txt
+Example :sudo –u hdfs Hadoop fs –chown newowner /newin/file1.txt
+Example: hadoop fs –chmod777 /inp1/bdhs.txt
+
+Big Data Analytics with Hadoop and Spark using Cloudera: S. Mehta
+
+
+0Page 33
+
+

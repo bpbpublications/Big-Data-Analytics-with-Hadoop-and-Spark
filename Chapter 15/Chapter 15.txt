@@ -1,0 +1,135 @@
+
+For example, following SQL query works inside Spark SQL just like in traditional databases.
+SELECT department, AVG(salary) AS avg_salary
+FROM employees
+WHERE age > 30
+GROUP BY department
+ORDER BY avg_salary DESC;
+
+
+For example, the following code produces the same result as the SQL query given in the previous example, but in a programmatic, code-driven style.
+df = spark.read.csv("employees.csv", header=True, inferSchema=True)
+
+result = (
+    df.filter(df.age > 30)
+      .groupBy("department")
+      .agg({"salary": "avg"})
+      .orderBy("avg(salary)", ascending=False)
+)
+result.show()
+
+
+For example, 
+# Using DataFrame API
+df.createOrReplaceTempView("employees")
+
+# Running SQL on the DataFrame
+sql_result = spark.sql("""
+    SELECT department, AVG(salary) as avg_salary
+    FROM employees
+    WHERE age > 30
+    GROUP BY department
+    ORDER BY avg_salary DESC
+""")
+
+# Converting SQL output back to DataFrame for further transformations
+sql_result.filter(sql_result.avg_salary > 50000).show()
+
+A sample employee dataset is as follows:
+[
+  {"name": "Alice", "department": "HR", "salary": 60000, "age": 30},
+  {"name": "Bob", "department": "Engineering", "salary": 75000, "age": 28},
+  {"name": "Charlie", "department": "Sales", "salary": 50000, "age": 35},
+  {"name": "David", "department": "Engineering", "salary": 80000, "age": 40},
+  {"name": "Eve", "department": "HR", "salary": 45000, "age": 25},
+  {"name": "Frank", "department": "Sales", "salary": 55000, "age": 32},
+  {"name": "Grace", "department": "Engineering", "salary": 95000, "age": 45},
+  {"name": "Heidi", "department": "Marketing", "salary": 52000, "age": 29}
+]
+
+Import required libraries and create SparkSession: The SparkSession is the entry point to Spark SQL functionality:
+from pyspark.sql import SparkSession
+spark = SparkSession.builder.appName("Spark SQL_Interface").getOrCreate()
+
+Loading data into DataFrames: Spark supports reading structured and semi-structured files like JSON, CSV, Parquet, ORC, etc.
+Structured data (CSV, Parquet): Structured files have a fixed schema (column names and types):
+CSV file:
+df = spark.read.option("header", True).option("inferSchema", True).csv("employees.csv")
+df.show()
+
+
+Reading Parquet (highly optimized, structured): Parquet is columnar, compressed, and optimized for big data.
+Parquet File: 
+df_parquet = spark.read.parquet("employees.parquet")
+df_parquet.show()
+
+
+Semi-structured files like JSON
+df_json = spark.read.json("employees.json")
+df_json.printSchema()
+df_json.show()
+
+
+Semi-structured files like JSON can have nested fields and varying schemas, which Spark infers automatically.
+
+# Save as JSON
+df_json.write.mode("overwrite").json("output/employees_json")
+
+# Save as CSV
+df_csv.write.mode("overwrite").csv("output/employees_csv")
+
+# Save as Parquet
+df_parquet.write.mode("overwrite").parquet("output/employees_parquet")
+
+
+
+Basic operations:
+df = spark.read.option("header", True).csv("employees.csv")
+This loads the employee data from a CSV file into a DataFrame.
+Select specific columns:
+df.select("name", "salary").show()
+
+
+Filter rows
+df.filter(df.salary > 50000).show()
+
+
+Figure 15.7: Filtering rows greater than 50K
+
+Add a new column:
+df = df.withColumn("bonus", df.salary * 0.10)
+df.show()
+The preceding code adds a new column called bonus, which is calculated as 10% of the salary, as depicted in Figure 15.8:
+
+
+
+Example 1: Using dictionary syntax:
+df.groupBy("department").agg({"salary": "avg", "salary": "max"}).show()
+Example 2: Using expressive, readable syntax
+from pyspark.sql.functions import avg, max
+df.groupBy("department").agg(
+avg("salary").alias("avg_salary"), 
+max("salary").alias("max_salary")
+).show()
+
+
+
+Sorting and ordering:
+df.orderBy(df.salary.desc()).show()
+
+
+SQL Queries via temporary views: PySpark allows mixing SQL queries with DataFrame operations for flexibility:
+Register DataFrame as a temporary view:
+df.createOrReplaceTempView("employees")
+Run SQL Query:
+spark.sql("""
+    SELECT department, AVG(salary) as avg_salary 
+    FROM employees 
+    GROUP BY department
+""").show()
+
+e.
+
+
+
+

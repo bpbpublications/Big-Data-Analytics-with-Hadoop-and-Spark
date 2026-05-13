@@ -1,0 +1,122 @@
+grunt>DUMP sales_data;
+
+
+grunt> DESCRIBE sales_data;
+
+grunt>ILLUSTRATE sales_data;
+
+
+grunt>sales_data = LOAD 'sales_trans.txt' USING PigStorage(',') AS ( Transaction_ID: int,     Customer_ID: int,  Product_ID: int, Product_Name: chararray,    Quantity: int,    Price: float,    Timestamp: chararray );
+grunt>sales_data1 = LOAD 'sales_trans.txt' USING PigStorage(',') AS ( Transaction_ID: int,     Customer_ID: int,  Product_ID: int, Product_Name: chararray,    Quantity: int,    Price: float,    Timestamp: chararray );
+grunt>self_joined_data = JOIN sales_data by Prod_ID, sales_data1 by Prod_ID;
+
+
+
+
+Consider the two relations as sales_trans.txt and customers.txt with the following details:
+Cust_ID, Cust_Name, Age
+101, "Mona", 30
+102, "Rahul", 25
+103, "Teana", 35
+104, "Aayush", 28
+105, "Nishu", 40
+
+grunt>inner_join_result = JOIN sales_data BY Cust_ID, customers BY Cust_ID;
+
+grunt>DUMP inner_join_result;
+
+grunt>left_outer_join_result = JOIN sales_data BY Cust_ID LEFT OUTER, customers BY Cust_ID;
+grunt>DUMP left_outer_join_result;
+
+grunt>right_outer_join_result = JOIN transactions BY Cust_ID RIGHT OUTER, customers BY Cust_ID;
+grunt>DUMP right_outer_join_result;
+grunt>full_outer_join_result = JOIN transactions BY Cust_ID FULL OUTER, customers BY Cust_ID;
+grunt>DUMP full_outer_join_result;
+
+
+grunt>group_sales= GROUP sales_data BY Cust_ID;
+grunt>Dump group_sales;
+
+grunt>cogroup_sales = COGROUP sales_data BY Cust_ID, customer BY Cust_ID;
+grunt>DUMP cogroup_sales;
+
+Syntax:
+alias = CROSS alias, alias [, alias …] [PARTITION BY partitioner] [PARALLEL n];
+
+Where an alias is the name of a relation. PARTITION BY partitioner specifies the Hadoop Partitioner. It controls the partitioning of the keys of the intermediate map outputs. PARALLEL n,  can be used to increase a job's parallelism by specifying the number of reduce tasks.
+For example:
+grunt>cross_result = CROSS sales_data, customer;
+grunt>DUMP cross_result;
+
+
+grunt>cube_data = CUBE sales_data BY CUBE(Prod_ID,Cust_ID,Qty);
+grunt>summary_stat = FOREACH cube_data GENERATE group as cube_group, SUM(cube.Qty) AS total_qty, SUM(cube.Price) AS total_price;
+grunt> Dump summary_stat;
+
+grunt>rollup_data = CUBE sales_data BY ROLLUP(Prod_ID, Cust_ID);
+grunt>summary_stat = FOREACH rollup_data GENERATE group AS rollup_group;
+grunt> Dump summary_stat;
+
+
+
+grunt>union_result = UNION sales_data, customer;
+grunt>Dump union_result;
+
+grunt>SPLIT customer INTO cust_details1 IF Age < 30, cust_details2 OTHERWISE;
+grunt> Dump cust_details1;
+
+
+
+grunt>filtered_transactions = FILTER sales_data BY Qty > 1;
+grunt> Dump filtered_transactions;
+
+grunt>trans_data = FOREACH sales_data GENERATE Trans_ID as T_ID, QTY AS Qnt, Price AS Unit_price, Qty*Price AS Total_cost;
+grunt> Dump trans_data;
+
+
+
+
+For example:
+Let us create another dataset with redundant product data as prod.txt as follows:
+prod_ID Qty
+AA 34
+BB 45
+CC 23
+AA 78
+AA 34
+BB 45
+DD 89
+DD 89
+
+grunt>dist_result= DISTINCT product;
+
+
+
+grunt>Sample_data = SAMPLE sales_data 0.2;
+grunt>DUMP Sample_data;
+
+
+
+grunt> ASSERT sales_data BY (Qty > 0);
+
+grunt>order_data = ORDER sales_data BY Qty;
+grunt>DUMP order_data;
+
+
+
+grunt>rank_data = RANK sales_data BY Qty DESC;
+grunt>DUMP ranked_data;
+
+
+
+
+grunt>limit_data = Limit sales_data 2;
+grunt>Dump limit_data;
+
+
+
+
+
+Page 56
+
+

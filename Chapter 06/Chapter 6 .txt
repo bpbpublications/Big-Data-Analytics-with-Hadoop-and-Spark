@@ -1,0 +1,58 @@
+$ pig –x local
+ grunt>
+
+
+Syntax:
+$ pig 
+or 
+$pig –x mapreduce
+
+
+
+grunt> pig -x local plscript.pig	
+or
+grunt> pig -x mapreduceplscript.pig
+
+
+To understand the working of various operators, let us consider a case study where we have a dataset containing information about sales transactions from an e-commerce platform stored in a sales_trans.txt file. The dataset consists of the following fields:
+Transaction ID(Tran_ID): Unique identifier for each transaction.
+Customer ID(Cust_ID): Unique identifier for each customer.
+Product ID(Prod_ID): Unique identifier for each product.
+Product Name(Prod_Name): Name of the product.
+Quantity(Qty): The quantity of the product purchased in each transaction.
+Price: The price of each unit of the product.
+Timestamp: The timestamp of the transaction.
+
+The sample of data stored in sales_trans.txt file is as follows:
+Tran_ID, Cust_ID, Prod_ID, Prod_Name, Qty, Price, Timestamp
+1, 101, 1, "Laptop", 2, 800, "2024-03-01 10:00:00"
+2, 102, 3, "Smartphone", 1, 600, "2024-03-01 10:05:00"
+3, 103, 2, "Tablet", 1, 400, "2024-03-01 10:10:00"
+4, 104, 1, "Laptop", 1, 800, "2024-03-01 10:15:00"
+5, 105, 3, "Smartphone", 3, 600, "2024-03-01 10:20:00"
+6, 106, 4, "Headphones", 2, 100, "2024-03-01 10:25:00"
+
+Syntax- PigStorage ([field_delimiter] , ['options'] ) 
+For example:
+grunt>sales_data = LOAD 'sales_trans.txt' USING PigStorage(',') AS ( Transaction_ID: int,     Customer_ID: int,  Product_ID: int, Product_Name: chararray,    Quantity: int,    Price: float,    Timestamp: chararray );
+
+
+grunt>sales_data = LOAD 'sales_trans.json' USING JsonLoader();
+Note: Ensure that the input data is properly formatted JSON file before loading it using the JSON loader in Pig.
+
+grunt>sales_data = LOAD 'sales_trans.txt' USING TextLoader();
+
+grunt>STORE sales_data INTO '/chapt5out/';  
+or
+grunt>STORE sales_data INTO '/chapt5out/' USING PigStorage(',');
+
+Cloudera>hdfsdfs -ls ‘/output/’
+
+Cloudera>hdfsdfs  -cat /output/part-r-00000
+
+
+
+
+Page 56
+
+

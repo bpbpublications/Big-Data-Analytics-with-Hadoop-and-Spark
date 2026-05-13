@@ -1,0 +1,77 @@
+Create the Hive table with a partition:
+CREATE TABLE customer_data_static (
+  customer_id STRING,
+  age INT,
+  gender STRING,
+  location STRING,
+  Membership_status STRING
+)
+PARTITIONED BY (gender STRING);
+
+Load data into a static partition for each gender:
+-- For Female partition
+LOAD DATA LOCAL INPATH 'path_to_data/customer_data.csv'
+INTO TABLE customer_data_static
+PARTITION (gender='F');
+
+-- For Male partition
+LOAD DATA LOCAL INPATH 'path_to_data/customer_data.csv'
+INTO TABLE customer_data_static
+PARTITION (gender='M');
+Create the table:
+CREATE TABLE customer_data_dynamic (
+  customer_id STRING,
+  age INT,
+  location STRING,
+  Membership_status STRING
+)
+PARTITIONED BY (gender STRING);
+
+Configure Hive for dynamic partitioning:
+SET hive.exec.dynamic.partition = true;
+SET hive.exec.dynamic.partition.mode = nonstrict;
+
+Insert data into a dynamic partition:
+INSERT OVERWRITE TABLE customer_data_dynamic
+PARTITION (gender)
+SELECT customer_id, age, location, Membership_status, gender
+FROM customer_data;
+
+Create a bucketed table:
+CREATE TABLE customer_data_bucketed (
+  customer_id STRING,
+  age INT,
+  location STRING,
+  Membership_status STRING
+)
+PARTITIONED BY (gender STRING)
+CLUSTERED BY (customer_id) INTO 4 BUCKETS;
+
+Load data into the bucketed table:
+SET hive.enforce.bucketing = true;
+
+INSERT INTO TABLE stock_data PARTITION (trade_date='2024-08-01')
+SELECT stock_symbol, open_price, close_price, volume
+FROM some_source_table
+DISTRIBUTE BY stock_symbol;
+
+ $ $HIVE_HOME/bin/hive:
+
+
+ [cloudera@quickstart-]$ beeline -u jdbc:hive2://localhost:10000 
+
+
+  [cloudera@quickstart-]$ hadoop fs -mkdir       /tmp
+  [cloudera@quickstart-]$ hadoop fs -mkdir       /user/hive/warehouse
+  [cloudera@quickstart-]$ hadoop fs -chmod g+w   /tmp
+  [cloudera@quickstart-]$ hadoop fs -chmod g+w   /user/hive/warehouse
+
+
+$ SET mapreduce.framework.name=local;
+
+     
+
+
+0Page 14
+
+

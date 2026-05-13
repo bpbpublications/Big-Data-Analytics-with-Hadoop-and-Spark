@@ -1,0 +1,59 @@
+
+Start the HBase shell: Enter the hbase shell command to start the HBase shell. Once the shell starts, you should see a prompt as shown in Figure 11.4: 
+
+Example: create 'stock_prices', 'info', 'adjusted'.
+
+put 'stock_prices', 'A_2007-03-01', 'info:open_price', '31.15'
+put 'stock_prices', 'A_2007-03-01', 'info:high_price', '31.66'
+put 'stock_prices', 'A_2007-03-01', 'info:low_price', '30.81'
+put 'stock_prices', 'A_2007-03-01', 'info:close_price', '31.44'
+put 'stock_prices', 'A_2007-03-01', 'info:volume', '2909300.0'
+
+
+
+put 'stock_prices', 'A_2007-03-01', 'adjusted:adj_close_price', '29.965363317911'
+
+Example: get 'stock_prices', 'A_2007-03-01: 
+Example: get 'stock_prices', 'A_2007-03-01', {COLUMNS => ['info:high_price']}
+
+
+
+Example: scan 'stock_prices'
+
+
+Example scan 'stock_prices', {COLUMNS => ['info:close_price', 'adjusted:adj_close_price']}: 
+
+Example: list: 
+
+Figure 11.12: Output of ‘list’ command
+
+
+Example: describe 'stock_prices'
+
+Figure 11.13:  Output of ‘describe’ command
+Example: disable 'stock_prices'
+Example: enable 'stock_prices'
+Example: disable_all 'stock.*'
+Example: enable_all 'stock.*'
+
+Example: disable 'stock_prices'
+         drop 'stock_prices'
+
+
+Example: disable_all 'stock.*' 
+                 drop_all 'stock.*'
+
+Example: show_filters
+
+Example: alter 'stock_prices', {NAME => 'metadata'}
+
+Example: count 'stock_prices'
+
+Example:delete 'stock_prices', 'A_2007-03-01', 'info:open_price'
+
+Example: truncate 'stock_prices'
+
+
+
+
+

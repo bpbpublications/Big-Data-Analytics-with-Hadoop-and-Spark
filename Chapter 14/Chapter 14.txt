@@ -1,0 +1,453 @@
+Type inference: You do not always have to specify the type explicitly, Scala figures it out for you. For example:
+
+val score = 95          // Automatically inferred as Int
+val rating = 4.5        // Inferred as Double
+
+For example:
+val city = "Bangalore"
+println(city)
+// city = "Delhi"    // ? Error: reassignment to val
+
+
+For example: 
+var age = 25
+println(age)        // Output: 25
+
+age = 26            // Value updated
+println(age)        // Output: 26
+
+Here, the variable age is declared using var, which allows it to be reassigned later. This is helpful in situations where a variable needs to track state or accumulate values over time.
+
+Example in Scala:
+
+val a = 10
+val b = 3
+
+println(a + b)  // Output: 13
+println(a - b)  // Output: 7
+println(a * b)  // Output: 30
+println(a / b)  // Output: 3
+println(a % b)  // Output: 1
+
+
+Example:
+
+val x = 5
+val y = 10
+
+println(x == y)   // false
+println(x != y)   // true
+println(x < y)    // true
+
+Example:
+
+val isScalaFun = true
+val isHard = false
+
+println(isScalaFun && isHard)  // false
+println(isScalaFun || isHard)  // true
+println(!isHard)               // true
+
+Example:
+
+var score = 50
+score += 10     // score is now 60
+score -= 5      // score is now 55
+
+Example code: 
+
+val a = 5      // 0101
+val b = 3      // 0011
+
+println(a & b) // 0001 = 1
+println(a | b) // 0111 = 7
+
+
+For example:
+
+val marks = 85
+
+if (marks >= 90)
+  println("Grade: A+")
+else if (marks >= 75)
+  println("Grade: A")
+else
+  println("Grade: B or below")
+
+In Scala, if can also return a value, since it is an expression:
+
+val grade = if (marks >= 90) "A+" else "B"
+println(grade)
+
+
+Example: Iterating through a range
+
+for (i <- 1 to 5) {
+  println(s"Step $i")
+}
+
+Example: Iterating through a list
+
+val names = List("Scala", "Java", "Python")
+
+for (name <- names) {
+  println(name)
+}
+
+Example: for with if filter
+
+for (i <- 1 to 10 if i % 2 == 0)
+  println(i)   // prints even numbers
+
+
+Example: while loop
+
+var count = 0
+while (count < 5) {
+  println(s"Count is $count")
+  count += 1
+}
+
+Example: do-while loop (executes the block at least once, then checks the condition.)
+var num = 0
+do {
+  println(s"Value: $num")
+  num += 1
+} while (num < 3)
+
+
+Pattern matching (match)
+
+val day = 3
+
+val dayType = day match {
+  case 1 => "Monday"
+  case 2 => "Tuesday"
+  case 3 => "Wednesday"
+  case _ => "Another day"
+}
+
+println(dayType) // Output: Wednesday
+
+
+Exception handling
+
+try {
+  val result = 10 / 0
+  println(result)
+} catch {
+  case e: ArithmeticException => println("Cannot divide by zero.")
+} finally {
+  println("This block always runs.")
+}
+
+
+The following code illustrates way to define classes in Scala:
+class Person(val name: String, val age: Int) {
+  def greet(): Unit = {
+    println(s"Hello, my name is $name and I am $age years old.")
+  }
+}
+
+
+
+Creating objects (instances) from a class
+val person1 = new Person("Riya", 25)
+person1.greet()
+
+
+
+Constructor parameters(val, var, or None)
+
+class Animal(name: String)   // name is private to constructor
+class Dog(val breed: String) // breed is accessible and immutable
+class Cat(var color: String) // color is accessible and mutable
+
+Adding methods and fields
+class Rectangle(val width: Int, val height: Int) {
+  def area(): Int = width * height
+  def describe(): Unit = println(s"Width: $width, Height: $height, Area: ${area()}")
+}
+val r = new Rectangle(10, 5)
+r.describe()  // Output: Width: 10, Height: 5, Area: 50
+
+class Rectangle(val width: Int, val height: Int):
+
+Default parameter values and auxiliary constructors
+Let us understand with the help of the following example: 
+
+class Student(val name: String, val grade: String = "A") {
+  def info(): Unit = println(s"$name has a grade $grade")
+}
+
+val s1 = new Student("Raj")           // Uses default grade
+val s2 = new Student("Anita", "B")    // Custom grade
+
+s1.info()  // Output: Raj has a grade A
+s2.info()  // Output: Anita has a grade B
+
+
+Companion object
+class Circle(val radius: Double) {
+  def area: Double = Circle.pi * radius * radius
+}
+
+object Circle {
+  val pi = 3.1415
+}
+val c = new Circle(5)
+println(c.area)  // Output: 78.5375
+
+
+Basic function syntax is as follows:
+// Define a function
+def add(x: Int, y: Int): Int = {
+  x + y
+}
+
+// Call it
+val result = add(3, 5)  // Returns 8
+
+Anonymous functions (Lambdas)
+Example is as follows: 
+// Syntax: (parameters) => expression
+val square = (x: Int) => x * x
+square(4)  // Returns 16
+
+Here,  val square is a function value (also called a function literal) and (x: Int) => x * x is the function definition using the lambda syntax.
+
+// Used inline
+List(1, 2, 3).map(x => x * 2)  // Returns List(2, 4, 6)
+
+Shorthand syntax: _ placeholder can be used for single-use parameters. For example: List(1, 2, 3).map(_ * 2)  // Same as above
+
+Higher-Order Functions (HOFs)
+
+// Takes a function `f` and applies it to `x`
+def applyFunc(x: Int, f: Int => Int): Int = f(x)
+
+val increment = (x: Int) => x + 1
+applyFunc(5, increment)  // Returns 6
+
+Example is as follows:
+
+List(1, 2, 3)
+  .map(_ * 2)      // List(2, 4, 6)
+  .filter(_ > 3)   // List(4, 6)
+  .reduce(_ + _)   // 10
+
+
+Currying
+
+def add(x: Int)(y: Int): Int = x + y
+
+val add5 = add(5)(_)  // Partial application
+add5(3)  // Returns 8
+
+Closures
+
+def multiplier(factor: Int): Int => Int = {
+  (x: Int) => x * factor  // `factor` is "closed over"
+}
+
+val times3 = multiplier(3)
+times3(5)  // Returns 15
+
+
+Inheritance and traits
+
+
+Basic syntax: extends
+
+class Animal {
+  def speak(): Unit = println("Animal speaks")
+}
+
+class Dog extends Animal {
+  override def speak(): Unit = println("Dog barks")
+}
+
+val d = new Dog()
+d.speak()  // Output: Dog barks
+
+
+Inheritance with constructor parameters
+
+class Person(val name: String)
+class Student(name: String, val school: String) extends Person(name) {
+  def info(): Unit = println(s"$name studies at $school")
+}
+
+val s = new Student("Riya", "Delhi University")
+s.info()  // Output: Riya studies at Delhi University
+
+Traits
+
+trait Speaker {
+  def speak(): String  // Abstract method
+  def greet(): String = "Hello!"  // Concrete method
+}
+
+trait TailWagger {
+  def wagTail(): String = "Tail wagging!"
+}
+
+// Mix multiple traits into a class
+class Dog(name: String) extends Animal(name) with Speaker with TailWagger {
+  override def speak(): String = "Woof!"
+}
+
+val dog = Dog("Buddy")
+println(dog.greet())    // "Hello!" (from Speaker)
+println(dog.wagTail())  // "Tail wagging!" (from TailWagger)
+
+
+trait LoudSpeaker extends Speaker {  
+  override def speak(): String = super.speak().toUpperCase + "!!!"  
+}  
+
+val loudDog = new Dog("Max") with LoudSpeaker  
+println(loudDog.speak())  // "WOOF!!!"  
+
+Launch the Scala Shell in Cloudera by using the command spark-shell as shown in Figure 14.1:
+
+
+
+val name: String = "Cloudera User"
+val version = 2.12
+println(s"Welcome to $name using Scala $version")
+
+
+val numbers = List(1, 2, 3, 4, 5)
+val doubled = numbers.map(_ * 2)
+println(doubled)
+
+
+Replace the contents of D:\sbt-1.11.2\sbt\bin\todo-app\src\main\scala\Main.scala with this code:
+
+import scala.collection.mutable.ListBuffer
+import scala.io.StdIn.readLine
+
+case class Task(description: String, var completed: Boolean = false)
+
+object TodoApp {
+  private val tasks = ListBuffer[Task]()
+
+  def main(args: Array[String]): Unit = {
+    println("Welcome to your Todo List!")
+    showMenu()
+  }
+
+  private def showMenu(): Unit = {
+    println("\nChoose an option:")
+    println("1. Add task")
+    println("2. List tasks")
+    println("3. Complete task")
+    println("4. Delete task")
+    println("5. Exit")
+
+    readLine() match {
+      case "1" => addTask()
+      case "2" => listTasks()
+      case "3" => completeTask()
+      case "4" => deleteTask()
+      case "5" => println("Goodbye!")
+      case _   => 
+        println("Invalid option, try again")
+        showMenu()
+    }
+  }
+
+  private def addTask(): Unit = {
+    println("Enter task description:")
+    val desc = readLine()
+    tasks += Task(desc)
+    println(s"Added: $desc")
+    showMenu()
+  }
+
+  private def listTasks(): Unit = {
+    if (tasks.isEmpty) {
+      println("No tasks yet!")
+    } else {
+      println("\nYour tasks:")
+      tasks.zipWithIndex.foreach { case (task, index) =>
+        val status = if (task.completed) "[?]" else "[ ]"
+        println(s"${index + 1}. $status ${task.description}")
+      }
+    }
+    showMenu()
+  }
+
+  private def completeTask(): Unit = {
+    listTasks()
+    if (tasks.nonEmpty) {
+      println("Enter task number to complete:")
+      try {
+        val index = readLine().toInt - 1
+        if (index >= 0 && index < tasks.size) {
+          tasks(index).completed = true
+          println("Task marked as complete!")
+        } else {
+          println("Invalid task number")
+        }
+      } catch {
+        case _: NumberFormatException => println("Please enter a number")
+      }
+    }
+    showMenu()
+  }
+
+  private def deleteTask(): Unit = {
+    listTasks()
+    if (tasks.nonEmpty) {
+      println("Enter task number to delete:")
+      try {
+        val index = readLine().toInt - 1
+        if (index >= 0 && index < tasks.size) {
+          val removed = tasks.remove(index)
+          println(s"Deleted: ${removed.description}")
+        } else {
+          println("Invalid task number")
+        }
+      } catch {
+        case _: NumberFormatException => println("Please enter a number")
+      }
+    }
+    showMenu()
+  }
+}
+
+
+
+
+Methods to fix the sbt not recognized error
+The various ways to fix the error are :
+Add sbt to PATH (Permanent Fix)
+Press Win + R, type sysdm.cpl, go to Advanced > Environment Variables
+Under System Variables, find Path and click Edit.
+Click New and add: D:\sbt-1.11.2\sbt\bin.
+Click OK and restart your command prompt.
+Run from Correct Directory
+First navigate to your project: cd D:\sbt-1.11.2\sbt\bin\todo-app.
+Then run using one of these: D:\sbt-1.11.2\sbt\bin\sbt run.
+Verify project structure: Your todo-app folder should contain:
+build.sbt
+project/
+src/
+ 	 main/
+    	scala/
+     	 Main.scala
+If files are missing, move to the next step.
+Create build.sbt with:
+name := "todo-app"
+version := "1.0"
+scalaVersion := "2.13.11"
+Ensure Main.scala is in src/main/scala/
+
+
+
+
+Page 56
+
+
